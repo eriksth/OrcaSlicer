@@ -458,3 +458,33 @@ TEST_CASE("Spiral height bands use their own flow configuration", "[SpiralVase][
     }
     REQUIRE(checked_layers > 0);
 }
+
+TEST_CASE("The floor above a spiral height band is a bridge", "[SpiralVase]")
+{
+    Model model;
+    Print print;
+    DynamicPrintConfig config = base_spiral_test_config();
+    config.set_deserialize_strict({
+        { "wall_loops", 2 }, { "sparse_infill_density", 15 },
+        { "top_shell_layers", 3 }, { "bottom_shell_layers", 3 },
+    });
+    setup_spiral_print(print, model, config);
+    add_height_range(*model.objects.front(), 5., 10., make_spiral_range_config());
+    apply_print_config(print, model, config);
+    REQUIRE(print.validate().string.empty());
+    print.process();
+
+    // The first normal layer above the band lies over the hollow band.
+    const Layer *floor = nullptr;
+    for (const Layer *layer : print.objects().front()->layers())
+        if (layer->lower_layer != nullptr && layer->lower_layer->any_spiral_vase_active() && !layer->any_spiral_vase_active())
+            floor = layer;
+    REQUIRE(floor != nullptr);
+    size_t bridges = 0;
+    for (const LayerRegion *region : floor->regions())
+        for (const Surface &surface : region->fill_surfaces.surfaces) {
+            CHECK(surface.surface_type != stBottom);
+            bridges += surface.surface_type == stBottomBridge;
+        }
+    CHECK(bridges > 0);
+}

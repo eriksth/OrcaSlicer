@@ -2069,9 +2069,12 @@ void PrintObject::detect_surfaces_type()
                     // Transition out of a spiral-vase zone: force the first non-spiral layer above
                     // to be treated as bottom, so infill above the spiral band gets floor shells.
                     // The slice outline matches the spiral layer below, so geometric bottom detection fails.
+                    bool above_spiral_band = false;
                     if (!spiral_mode && any_spiral_mode && lower_layer != nullptr && !layerm->is_spiral_vase_active()) {
-                        if (lower_layer->any_spiral_vase_active())
+                        if (lower_layer->any_spiral_vase_active()) {
                             lower_layer = nullptr;
+                            above_spiral_band = true;
+                        }
                     }
                     // collapse very narrow parts (using the safety offset in the diff is not enough)
                     const float offset = layerm->flow(frExternalPerimeter).scaled_width() / 10.f;
@@ -2136,9 +2139,10 @@ void PrintObject::detect_surfaces_type()
                     } else {
                         // if no lower layer, all surfaces of this one are solid
                         // we clone surfaces because we're going to clear the slices collection
+                        // Above a spiral vase band the floor hangs over the hollow band, so it is a bridge.
                         bottom = layerm->slices.surfaces;
                         for (Surface &surface : bottom)
-                            surface.surface_type = stBottom;
+                            surface.surface_type = above_spiral_band ? stBottomBridge : stBottom;
                     }
 
                     // now, if the object contained a thin membrane, we could have overlapping bottom
