@@ -1578,7 +1578,7 @@ void PrintConfigDef::init_fff_params()
     def->label = L("Spiral vase");
     def->category = L("Others");
     def->tooltip = L("When enabled on a height range modifier, this Z band is printed in spiral vase mode "
-                     "(single continuous wall, no infill or top solid layers). Use with wall loops = 1 and zero infill. "
+                     "(single continuous wall, no infill or top solid layers). "
                      "Global Spiral vase in print settings overrides this. "
                      "Unlike global Spiral vase, there are no solid bottom layers inside the band: spiral slicing starts on the first layer of the modifier. "
                      "Place solid floors and walls in the print settings below the band; the slicer adds top solid layers on the last normal layer before the band.");

@@ -195,7 +195,7 @@ void apply_print_config(Print &print, Model &model, const DynamicPrintConfig &co
 
 } // namespace
 
-TEST_CASE("layer_z_in_height_range boundaries", "[SpiralVase][unit]")
+TEST_CASE("A height range includes its lower bound and excludes its upper bound", "[SpiralVase][Unit]")
 {
     const t_layer_height_range range{ 5.0, 10.0 };
 
@@ -207,7 +207,7 @@ TEST_CASE("layer_z_in_height_range boundaries", "[SpiralVase][unit]")
     REQUIRE(layer_z_in_height_range(5.0 + EPSILON, range));
 }
 
-TEST_CASE("dynamic_config_range_spiral_mode", "[SpiralVase][unit]")
+TEST_CASE("A height range is a spiral band only when its config enables range_spiral_mode", "[SpiralVase][Unit]")
 {
     REQUIRE_FALSE(dynamic_config_range_spiral_mode(nullptr));
 
@@ -223,7 +223,7 @@ TEST_CASE("dynamic_config_range_spiral_mode", "[SpiralVase][unit]")
     REQUIRE(dynamic_config_range_spiral_mode(&on));
 }
 
-TEST_CASE("range_spiral keys in print_options", "[SpiralVase][unit]")
+TEST_CASE("The height-range spiral settings are print preset options", "[SpiralVase][Unit]")
 {
     const std::vector<std::string> &opts = Preset::print_options();
     auto has_opt = [&opts](const char *key) {
@@ -236,7 +236,7 @@ TEST_CASE("range_spiral keys in print_options", "[SpiralVase][unit]")
     REQUIRE(has_opt("range_spiral_finishing_flow_ratio"));
 }
 
-TEST_CASE("has_spiral_mode without height ranges", "[SpiralVase][validate]")
+TEST_CASE("A print without spiral vase and without spiral height ranges has no spiral mode", "[SpiralVase][Validate]")
 {
     Model    model;
     Print    print;
@@ -245,7 +245,7 @@ TEST_CASE("has_spiral_mode without height ranges", "[SpiralVase][validate]")
     REQUIRE_FALSE(print.has_spiral_mode());
 }
 
-TEST_CASE("has_spiral_mode with one spiral height range", "[SpiralVase][validate]")
+TEST_CASE("One spiral height range gives the print a spiral mode", "[SpiralVase][Validate]")
 {
     Model    model;
     Print    print;
@@ -256,7 +256,7 @@ TEST_CASE("has_spiral_mode with one spiral height range", "[SpiralVase][validate
     REQUIRE(print.has_spiral_mode());
 }
 
-TEST_CASE("validate allows two non-overlapping spiral height ranges", "[SpiralVase][validate]")
+TEST_CASE("Two separate spiral height ranges on one object are valid", "[SpiralVase][Validate]")
 {
     Model    model;
     Print    print;
@@ -272,7 +272,7 @@ TEST_CASE("validate allows two non-overlapping spiral height ranges", "[SpiralVa
     REQUIRE(err.string.empty());
 }
 
-TEST_CASE("has_spiral_mode with global spiral_mode", "[SpiralVase][validate]")
+TEST_CASE("Global spiral vase gives the print a spiral mode", "[SpiralVase][Validate]")
 {
     Model    model;
     Print    print;
@@ -282,7 +282,7 @@ TEST_CASE("has_spiral_mode with global spiral_mode", "[SpiralVase][validate]")
     REQUIRE(print.has_spiral_mode());
 }
 
-TEST_CASE("range spiral vase slicing on height bands", "[SpiralVase][slice]")
+TEST_CASE("Layers inside a spiral height range have one wall and no infill", "[SpiralVase][Slice]")
 {
     Model    model;
     Print    print;
@@ -322,7 +322,7 @@ TEST_CASE("range spiral vase slicing on height bands", "[SpiralVase][slice]")
     REQUIRE(checked_spiral_geometry);
 }
 
-TEST_CASE("Spiral height bands keep their contours and preserve normal infill outside the bands", "[SpiralVase][Regression]")
+TEST_CASE("Spiral height bands keep their contours and preserve normal infill outside the bands", "[SpiralVase][Slice][Regression]")
 {
     Model model;
     Print print;
@@ -365,7 +365,7 @@ TEST_CASE("Spiral height bands keep their contours and preserve normal infill ou
     REQUIRE(normal_infill_between);
 }
 
-TEST_CASE("Spiral height bands emit rising extrusion only inside each selected band", "[SpiralVase][Regression]")
+TEST_CASE("Spiral height bands emit rising extrusion only inside each selected band", "[SpiralVase][Slice][Regression]")
 {
     const bool relative_e = GENERATE(true, false);
     Model model;
@@ -405,7 +405,7 @@ TEST_CASE("Spiral height bands emit rising extrusion only inside each selected b
     REQUIRE(second_band_moves > 0);
 }
 
-TEST_CASE("Spiral height bands use their own flow configuration", "[SpiralVase][Regression]")
+TEST_CASE("Spiral height bands use their own flow configuration", "[SpiralVase][Slice][Regression]")
 {
     Model model;
     Print print;
@@ -440,7 +440,7 @@ TEST_CASE("Spiral height bands use their own flow configuration", "[SpiralVase][
     REQUIRE(checked_layers > 0);
 }
 
-TEST_CASE("Global spiral vase mode still prints the last bottom layer as a top surface", "[SpiralVase][Regression]")
+TEST_CASE("Global spiral vase mode still prints the last bottom layer as a top surface", "[SpiralVase][Slice][Regression]")
 {
     const int bottom_layers = 3;
     Print print;
