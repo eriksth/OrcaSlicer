@@ -909,15 +909,15 @@ void ConfigManipulation::toggle_print_fff_options(DynamicPrintConfig *config, in
 
     bool has_spiral_vase = config->has("spiral_mode") && config->opt_bool("spiral_mode");
     const bool has_range_spiral_vase = config->has("range_spiral_mode") && config->opt_bool("range_spiral_mode");
-    if (config->has("range_spiral_mode_smooth"))
-        toggle_line("range_spiral_mode_smooth", has_range_spiral_vase);
-    if (config->has("range_spiral_max_xy_smoothing"))
-        toggle_line("range_spiral_max_xy_smoothing", has_range_spiral_vase && config->opt_bool("range_spiral_mode_smooth"));
-    if (config->has("range_spiral_starting_flow_ratio"))
-        toggle_line("range_spiral_starting_flow_ratio", has_range_spiral_vase);
-    if (config->has("range_spiral_finishing_flow_ratio"))
-        toggle_line("range_spiral_finishing_flow_ratio", has_range_spiral_vase);
     const wxString spiral_mode_reason = _L("Enable spiral vase mode to use this setting.");
+    if (config->has("range_spiral_mode_smooth"))
+        toggle_line("range_spiral_mode_smooth", has_range_spiral_vase, -1, spiral_mode_reason);
+    if (config->has("range_spiral_max_xy_smoothing"))
+        toggle_line("range_spiral_max_xy_smoothing", has_range_spiral_vase && config->opt_bool("range_spiral_mode_smooth"), -1, _L("Enable spiral vase mode and spiral smoothing to use this setting."));
+    if (config->has("range_spiral_starting_flow_ratio"))
+        toggle_line("range_spiral_starting_flow_ratio", has_range_spiral_vase, -1, spiral_mode_reason);
+    if (config->has("range_spiral_finishing_flow_ratio"))
+        toggle_line("range_spiral_finishing_flow_ratio", has_range_spiral_vase, -1, spiral_mode_reason);
     toggle_line("spiral_mode_smooth", has_spiral_vase, -1, spiral_mode_reason);
     toggle_line("spiral_mode_max_xy_smoothing", has_spiral_vase && config->opt_bool("spiral_mode_smooth"), -1, _L("Enable spiral vase mode and spiral smoothing to use this setting."));
     toggle_line("spiral_starting_flow_ratio", has_spiral_vase, -1, spiral_mode_reason);

@@ -32,9 +32,9 @@ Each LayerResult carries its spiral parameters and the last-layer marker for its
 
 Active spiral layers suppress seam placement, loop clipping, arc fitting and layer-change retraction. The last loop split position is retained across range layers. Entry and exit flow tapering requires relative E coordinates; absolute E can spiralize Z but does not apply these flow ramps. Generated moves retain the selected XYZ and extrusion precision.
 
-The SpiralVase constructor continues to initialize the global smoothing and flow settings for direct callers. Per-layer parameters override those defaults only when supplied by the export pipeline. New LayerResult fields are appended after the existing aggregate fields to preserve existing initialization semantics.
+The SpiralVase constructor reads the global smoothing and flow settings. The export pipeline replaces them for each layer with the settings of that layer's band.
 
-Multiple copies require the By object print sequence. Regions sharing a spiral band must have compatible perimeter/material settings. Global vase mode additionally retains the release's mixed-filament validation.
+Multiple copies require the By object print sequence. Regions sharing a spiral band must have compatible perimeter/material settings. Global vase mode also rejects an object that uses more than one filament or a mixed filament.
 
 ## Verification
 
